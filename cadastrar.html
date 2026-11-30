@@ -63,19 +63,19 @@
                     >
                 </div>
 
-                <!-- CEP (digitado manualmente, sem API) -->
+                <!-- CEP (preenche endereço e bairro automaticamente via ViaCEP) -->
                 <div class="input-group">
                     <label for="cep">CEP</label>
                     <input
                         type="text"
                         id="cep"
                         name="cep"
-                        placeholder="Digite seu CEP"
+                        placeholder="Digite seu CEP (ex.: 49000-000)"
                         required
                     >
                 </div>
 
-                <!-- Endereço (digitado manualmente, sem API) -->
+                <!-- Endereço -->
                 <div class="input-group">
                     <label for="endereco">Endereço</label>
                     <input
@@ -176,7 +176,10 @@
     <!-- 2. Conexão com o projeto do Supabase -->
     <script src="js/conectar.js"></script>
 
-    <!-- 3. Lógica da tela de cadastro -->
+    <!-- 3. Serviço de consulta automática de CEP -->
+    <script src="js/cep.js"></script>
+
+    <!-- 4. Lógica da tela de cadastro -->
     <script src="js/cadastrar.js"></script>
 
 </body>

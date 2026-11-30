@@ -1,10 +1,21 @@
 // js/fornecedor.js
-// Responsável pelo cadastro de fornecedores na tabela 'fornecedor'
+// Responsável pelo cadastro de fornecedores na tabela 'fornecedor' e preenchimento automático via CEP
 
 const formFornecedor = document.getElementById('form-fornecedor');
 const btnCadastrarFornecedor = document.getElementById('btn-cadastrar-fornecedor');
 const btnVoltar = document.getElementById('btn-voltar');
 const mensagem = document.getElementById('mensagem');
+
+// Ativa a busca automática de CEP preenchendo endereço e bairro e focando o número
+if (typeof configurarBuscaCep === 'function') {
+    configurarBuscaCep({
+        cepId: 'cep',
+        enderecoId: 'endereco',
+        bairroId: 'bairro',
+        numeroId: 'numero',
+        mensagemId: 'mensagem'
+    });
+}
 
 if (formFornecedor) {
     formFornecedor.addEventListener('submit', async (event) => {

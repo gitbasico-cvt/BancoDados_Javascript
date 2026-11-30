@@ -1,10 +1,21 @@
 // js/cadastrar.js
-// Responsável pelo cadastro de usuário na tabela 'usuario'
+// Responsável pelo cadastro de usuário na tabela 'usuario' e preenchimento automático via CEP
 
 const formCadastro = document.getElementById('form-cadastro');
 const btnCadastrar = document.getElementById('btn-cadastrar');
 const btnVoltarLogin = document.getElementById('btn-voltar-login');
 const mensagem = document.getElementById('mensagem');
+
+// Ativa a busca automática de CEP preenchendo endereço e bairro e focando o número
+if (typeof configurarBuscaCep === 'function') {
+    configurarBuscaCep({
+        cepId: 'cep',
+        enderecoId: 'endereco',
+        bairroId: 'bairro',
+        numeroId: 'numero',
+        mensagemId: 'mensagem'
+    });
+}
 
 if (formCadastro) {
     formCadastro.addEventListener('submit', async (event) => {
