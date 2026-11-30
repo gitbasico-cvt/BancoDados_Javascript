@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque Fácil - Registo de Venda</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsivo.css">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <header>
+            <h1>Estoque Fácil</h1>
+            <p>Sistema de controle de estoque</p>
+        </header>
+
+        <main class="login-container">
+
+            <h2>Registo de Venda</h2>
+            <p>Preencha os dados abaixo para registar uma venda.</p>
+
+            <!-- Formulário de Venda -->
+            <form id="form-venda" class="login-form">
+
+                <!-- Usuário (FK: id_usuario -> usuario.id) -->
+                <div class="input-group">
+                    <label for="id_usuario">Usuário</label>
+                    <select id="id_usuario" name="id_usuario" required>
+                        <option value="">A carregar usuários...</option>
+                    </select>
+                </div>
+
+                <!-- Produto (FK: id_produto -> produtos.id_produto) -->
+                <div class="input-group">
+                    <label for="id_produto">Produto</label>
+                    <select id="id_produto" name="id_produto" required>
+                        <option value="">A carregar produtos...</option>
+                    </select>
+                </div>
+
+                <!-- Quantidade (int8) -->
+                <div class="input-group">
+                    <label for="quantidade">Quantidade</label>
+                    <input
+                        type="number"
+                        id="quantidade"
+                        name="quantidade"
+                        min="1"
+                        step="1"
+                        placeholder="Ex.: 2"
+                        required
+                    >
+                </div>
+
+                <!-- Botão principal -->
+                <button type="submit" id="btn-cadastrar-venda" class="btn-primary">
+                    Registar Venda
+                </button>
+
+                <!-- Voltar para o menu / início -->
+                <button type="button" id="btn-voltar" class="btn-outline">
+                    Voltar
+                </button>
+
+            </form>
+
+            <!-- Mensagem de retorno -->
+            <p id="mensagem" class="mensagem" aria-live="polite"></p>
+
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Estoque Fácil</p>
+        </footer>
+
+    </div>
+
+    <!-- 1. SDK do Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- 2. Conexão com o projeto do Supabase -->
+    <script src="js/conectar.js"></script>
+
+    <!-- 3. Lógica da tela de vendas -->
+    <script src="js/venda.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque Fácil - Cadastro de Produto</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsivo.css">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <header>
+            <h1>Estoque Fácil</h1>
+            <p>Sistema de controle de estoque</p>
+        </header>
+
+        <main class="login-container">
+
+            <h2>Cadastro de Produto</h2>
+            <p>Preencha os dados abaixo para cadastrar um produto.</p>
+
+            <!-- Formulário de Cadastro de Produto -->
+            <form id="form-produto" class="login-form">
+
+                <!-- Produto -->
+                <div class="input-group">
+                    <label for="produto">Nome do produto</label>
+                    <input
+                        type="text"
+                        id="produto"
+                        name="produto"
+                        placeholder="Digite o nome do produto"
+                        required
+                    >
+                </div>
+
+                <!-- Fornecedor (FK: id_fornecedor) -->
+                <div class="input-group">
+                    <label for="id_fornecedor">Fornecedor</label>
+                    <select id="id_fornecedor" name="id_fornecedor" required>
+                        <option value="">Carregando fornecedores...</option>
+                    </select>
+                </div>
+
+                <!-- Quantidade (int8) -->
+                <div class="input-group">
+                    <label for="quantidade">Quantidade</label>
+                    <input
+                        type="number"
+                        id="quantidade"
+                        name="quantidade"
+                        min="0"
+                        step="1"
+                        placeholder="Ex.: 10"
+                        required
+                    >
+                </div>
+
+                <!-- Lote (int8) -->
+                <div class="input-group">
+                    <label for="lote">Lote</label>
+                    <input
+                        type="number"
+                        id="lote"
+                        name="lote"
+                        min="0"
+                        step="1"
+                        placeholder="Número do lote"
+                        required
+                    >
+                </div>
+
+                <!-- Validade (date) -->
+                <div class="input-group">
+                    <label for="validade">Validade</label>
+                    <input
+                        type="date"
+                        id="validade"
+                        name="validade"
+                        required
+                    >
+                </div>
+
+                <!-- Preço (numeric) -->
+                <div class="input-group">
+                    <label for="preco">Preço</label>
+                    <input
+                        type="number"
+                        id="preco"
+                        name="preco"
+                        min="0"
+                        step="0.01"
+                        placeholder="Ex.: 29.90"
+                        required
+                    >
+                </div>
+
+                <!-- Imagem (text - URL ou caminho da imagem) -->
+                <div class="input-group">
+                    <label for="imagem">Imagem (URL ou caminho)</label>
+                    <input
+                        type="text"
+                        id="imagem"
+                        name="imagem"
+                        placeholder="Ex.: img/produto.png ou https://..."
+                    >
+                </div>
+
+                <!-- Botão principal -->
+                <button type="submit" id="btn-cadastrar-produto" class="btn-primary">
+                    Cadastrar Produto
+                </button>
+
+                <!-- Voltar para o menu / início -->
+                <button type="button" id="btn-voltar" class="btn-outline">
+                    Voltar
+                </button>
+
+            </form>
+
+            <!-- Mensagem de retorno -->
+            <p id="mensagem" class="mensagem" aria-live="polite"></p>
+
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Estoque Fácil</p>
+        </footer>
+
+    </div>
+
+    <!-- 1. SDK do Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- 2. Conexão com o projeto do Supabase -->
+    <script src="js/conectar.js"></script>
+
+    <!-- 3. Lógica da tela de cadastro de produto -->
+    <script src="js/produto.js"></script>
+
+</body>
+</html>
