@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque Fácil - Loja e Carrinho de Compras</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsivo.css">
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/vitrine.css">
+    <link rel="stylesheet" href="css/compras.css">
+</head>
+
+<body>
+
+    <div class="app-container compras-container">
+
+        <header class="vitrine-header">
+            <div>
+                <h1>Estoque Fácil</h1>
+                <p id="boas-vindas-usuario">Loja virtual — escolha seus produtos</p>
+            </div>
+            <div class="acoes-topo">
+                <button type="button" id="btn-sair" class="btn-outline">Sair</button>
+            </div>
+        </header>
+
+        <!-- Mensagem de feedback -->
+        <p id="mensagem" class="mensagem" aria-live="polite"></p>
+
+        <main class="compras-layout">
+
+            <!-- Catálogo de produtos -->
+            <section class="compras-catalogo" aria-label="Produtos disponíveis">
+                <h2>Produtos Disponíveis</h2>
+                <div id="grid-compras" class="grid-produtos">
+                    <p class="vitrine-carregando">Carregando produtos...</p>
+                </div>
+            </section>
+
+            <!-- Carrinho de compras -->
+            <aside class="compras-carrinho" aria-label="Carrinho de compras">
+                <h2>Meu Carrinho</h2>
+
+                <div id="itens-carrinho" class="itens-carrinho">
+                    <p class="carrinho-vazio">Seu carrinho está vazio.</p>
+                </div>
+
+                <div class="carrinho-resumo">
+                    <div class="carrinho-linha">
+                        <span>Total de itens:</span>
+                        <strong id="total-itens">0</strong>
+                    </div>
+                    <div class="carrinho-linha carrinho-total">
+                        <span>Total:</span>
+                        <strong id="total-valor">R$ 0,00</strong>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-finalizar-compra" class="btn-primary" disabled>
+                    Finalizar Compra
+                </button>
+            </aside>
+
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Estoque Fácil</p>
+        </footer>
+
+    </div>
+
+    <!-- 1. SDK do Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- 2. Conexão com o projeto do Supabase -->
+    <script src="js/conectar.js"></script>
+
+    <!-- 3. Lógica da página de compras e carrinho -->
+    <script src="js/compras.js"></script>
+
+</body>
+</html>

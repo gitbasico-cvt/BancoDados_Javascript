@@ -1,5 +1,5 @@
 // js/login.js
-// Responsável pela verificação de conexão e autenticação de login + senha
+// Responsável pela verificação de conexão e autenticação de login + senha com controle de perfil ('user' | 'admin')
 
 const statusConexao = document.getElementById('status-conexao');
 const statusTexto = document.getElementById('status-texto');
@@ -48,6 +48,11 @@ async function verificarConexaoBanco() {
 // Executa o teste de conexão assim que o script carrega
 verificarConexaoBanco();
 
+function normalizarPerfil(perfilBruto) {
+    const valor = String(perfilBruto || '').trim().toLowerCase();
+    return valor === 'admin' ? 'admin' : 'user';
+}
+
 const formLogin = document.getElementById('form-login');
 const inputLogin = document.getElementById('login');
 const inputSenha = document.getElementById('senha');
@@ -82,7 +87,7 @@ if (formLogin) {
         try {
             const { data, error } = await _supabase
                 .from('usuario')
-                .select('id, login')
+                .select('id, nome, login, email, perfil')
                 .eq('login', login)
                 .eq('senha', senha)
                 .maybeSingle();
@@ -103,11 +108,23 @@ if (formLogin) {
                 return;
             }
 
-            localStorage.setItem('usuarioLogado', JSON.stringify(data));
-            mensagem.textContent = 'Login realizado com sucesso! Redirecionando...';
+            const sessaoUsuario = {
+                id: data.id,
+                nome: data.nome || '',
+                login: data.login,
+                email: data.email || '',
+                perfil: normalizarPerfil(data.perfil)
+            };
+
+            localStorage.setItem('usuarioLogado', JSON.stringify(sessaoUsuario));
+            mensagem.textContent = `Login realizado como ${sessaoUsuario.perfil.toUpperCase()}! Redirecionando...`;
             mensagem.style.color = '#15803d';
 
-            window.location.href = 'index.html';
+            if (sessaoUsuario.perfil === 'admin') {
+                window.location.href = 'admin.html';
+            } else {
+                window.location.href = 'compras.html';
+            }
         } catch (err) {
             console.error('Erro inesperado:', err);
             atualizarStatusConexao(false, 'Desconectado');

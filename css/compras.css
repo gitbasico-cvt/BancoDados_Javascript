@@ -1,0 +1,147 @@
+/* css/compras.css */
+/* Layout em duas colunas: catálogo de produtos + carrinho lateral */
+
+.compras-container {
+    max-width: 1200px;
+}
+
+.acoes-topo {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.compras-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 1.5rem;
+    align-items: start;
+    margin-top: 1rem;
+}
+
+.compras-catalogo h2,
+.compras-carrinho h2 {
+    margin-top: 0;
+    margin-bottom: 0.9rem;
+}
+
+.btn-add-carrinho {
+    margin-top: 0.5rem;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+.compras-carrinho {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.15rem;
+    position: sticky;
+    top: 1rem;
+}
+
+.itens-carrinho {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-height: 360px;
+    overflow-y: auto;
+    margin-bottom: 1rem;
+}
+
+.carrinho-vazio {
+    color: #64748b;
+    font-size: 0.92rem;
+    text-align: center;
+    padding: 1.25rem 0.5rem;
+}
+
+.carrinho-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.65rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    background: #f8fafc;
+}
+
+.carrinho-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.carrinho-item-info strong {
+    font-size: 0.95rem;
+    color: #0f172a;
+}
+
+.carrinho-item-info span {
+    font-size: 0.82rem;
+    color: #475569;
+}
+
+.carrinho-item-controles {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.btn-qtd,
+.btn-remover {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 6px;
+    padding: 0.25rem 0.55rem;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-remover {
+    margin-left: auto;
+    color: #b91c1c;
+    border-color: #fecaca;
+    background: #fef2f2;
+}
+
+.qtd-valor {
+    min-width: 1.5rem;
+    text-align: center;
+    font-weight: 600;
+}
+
+.carrinho-resumo {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 0.85rem;
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.carrinho-linha {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.92rem;
+    color: #334155;
+}
+
+.carrinho-total {
+    font-size: 1.05rem;
+    color: #0f172a;
+    margin-top: 0.25rem;
+}
+
+@media (max-width: 900px) {
+    .compras-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .compras-carrinho {
+        position: static;
+    }
+}

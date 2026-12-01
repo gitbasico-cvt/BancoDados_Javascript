@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estoque Fácil - Painel Administrativo</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsivo.css">
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/vitrine.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+
+    <div class="app-container admin-container">
+
+        <header class="vitrine-header">
+            <div>
+                <h1>Estoque Fácil — Painel Admin</h1>
+                <p id="info-admin">Gerenciamento de estoque, produtos e fornecedores</p>
+            </div>
+            <div class="acoes-topo">
+                <a href="produtos.html" class="btn-primary btn-link-acao">+ Cadastrar Produto</a>
+                <a href="fornecedor.html" class="btn-outline btn-link-acao">+ Cadastrar Fornecedor</a>
+                <button type="button" id="btn-sair" class="btn-outline">Sair</button>
+            </div>
+        </header>
+
+        <!-- Caixinha didática para os alunos acompanharem o ID capturado ao clicar -->
+        <section class="didatica-id" aria-label="Explicação didática de captura de ID">
+            <strong>Como o ID funciona para Atualizar / Deletar:</strong>
+            <span id="painel-id-didatico">
+                Clique em <em>Atualizar</em> ou <em>Deletar</em> em qualquer linha da tabela para ver o
+                <code>id_produto</code> sendo enviado via URL (<code>?id=...</code>).
+            </span>
+        </section>
+
+        <!-- Mensagem de status ou erro -->
+        <p id="mensagem" class="mensagem" aria-live="polite"></p>
+
+        <main class="admin-tabela-secao">
+            <h2>Produtos Cadastrados</h2>
+
+            <div class="tabela-responsiva">
+                <table class="tabela-admin">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Produto</th>
+                            <th>Qtd</th>
+                            <th>Lote</th>
+                            <th>Validade</th>
+                            <th>Preço</th>
+                            <th>Fornecedor (ID)</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-tabela-produtos">
+                        <tr>
+                            <td colspan="8" class="tabela-vazia">Carregando produtos...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Estoque Fácil</p>
+        </footer>
+
+    </div>
+
+    <!-- 1. SDK do Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- 2. Conexão com o projeto do Supabase -->
+    <script src="js/conectar.js"></script>
+
+    <!-- 3. Lógica do painel administrativo -->
+    <script src="js/admin.js"></script>
+
+</body>
+</html>

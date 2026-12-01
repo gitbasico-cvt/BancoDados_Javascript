@@ -79,6 +79,6 @@ if (formFornecedor) {
 
 if (btnVoltar) {
     btnVoltar.addEventListener('click', () => {
-        window.location.href = 'index.html';
+        window.location.href = 'admin.html';
     });
 }
