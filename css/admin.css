@@ -75,6 +75,24 @@
     color: #64748b;
 }
 
+.badge-status {
+    display: inline-block;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.badge-ativo {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge-inativo {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
 .celula-acoes {
     display: flex;
     gap: 0.45rem;
@@ -98,11 +116,26 @@
     background: #1d4ed8;
 }
 
-.btn-deletar {
+/* Botão de status: verde quando Ativo (status === true), vermelho quando Inativo (status === false) */
+.btn-status-ativo {
+    background: #16a34a;
+    color: #ffffff;
+}
+
+.btn-status-ativo:hover {
+    background: #15803d;
+}
+
+.btn-status-inativo {
     background: #dc2626;
     color: #ffffff;
 }
 
-.btn-deletar:hover {
+.btn-status-inativo:hover {
     background: #b91c1c;
+}
+
+.btn-acao:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
 }

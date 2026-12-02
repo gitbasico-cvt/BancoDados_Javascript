@@ -1,8 +1,7 @@
 // js/compras.js
-// Loja virtual com filtro em tempo real (LIKE / ILIKE), cupom de desconto opcional,
-// forma de pagamento (cartão ou pix com 10% acumulável), carrinho de compras,
-// registro de pedidos na tabela 'vendas' (cupom e forma_pagamento),
-// baixa em 'produtos' e histórico do usuário
+// Loja virtual com filtro em tempo real (LIKE / ILIKE), ocultação de produtos inativos (status === false),
+// cupom de desconto opcional, forma de pagamento (cartão ou pix com 10% acumulável),
+// carrinho de compras, registro de pedidos na tabela 'vendas', baixa em 'produtos' e histórico do usuário
 
 document.addEventListener('DOMContentLoaded', () => {
     const boasVindas = document.getElementById('boas-vindas-usuario');
@@ -57,6 +56,17 @@ document.addEventListener('DOMContentLoaded', () => {
     let apenasEmEstoque = false;
     let cupomAtivo = null; // { codigo, percentual, descricao } | null
     let finalizandoCompra = false;
+
+    // Retorna true para produtos ativos (true ou null/undefined em registros antigos)
+    // e false apenas quando status for explicitamente false
+    function produtoEstaAtivo(item) {
+        if (!item) return false;
+        const st = item.status;
+        if (st === false || st === 'false' || st === 0) {
+            return false;
+        }
+        return true;
+    }
 
     function obterClienteSupabase() {
         if (typeof _supabase !== 'undefined' && _supabase) {
@@ -249,6 +259,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function adicionarAoCarrinho(produtoObj) {
+        if (!produtoEstaAtivo(produtoObj)) {
+            exibirMensagem(`"${produtoObj.produto}" está inativo e não pode ser vendido.`);
+            return;
+        }
+
         const idProd = Number(produtoObj.id_produto);
         const estoqueMax = Number(produtoObj.quantidade ?? 0);
 
@@ -410,17 +425,20 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderizarCatalogo(termoBusca = '') {
         if (!gridCompras) return;
 
+        // Garante que produtos inativos (status === false) nunca apareçam para venda
+        const ativosCatalogo = produtosCatalogo.filter((item) => produtoEstaAtivo(item));
+
         const listaFiltrada = apenasEmEstoque
-            ? produtosCatalogo.filter((item) => Number(item.quantidade ?? 0) > 0)
-            : produtosCatalogo;
+            ? ativosCatalogo.filter((item) => Number(item.quantidade ?? 0) > 0)
+            : ativosCatalogo;
 
         atualizarContador(listaFiltrada.length, termoBusca);
         gridCompras.innerHTML = '';
 
         if (!listaFiltrada || listaFiltrada.length === 0) {
             const aviso = termoBusca
-                ? `Nenhum produto encontrado com "${termoBusca}".`
-                : 'Nenhum produto disponível no momento.';
+                ? `Nenhum produto disponível encontrado com "${termoBusca}".`
+                : 'Nenhum produto ativo disponível no momento.';
             gridCompras.innerHTML = `<p class="vitrine-vazio">${aviso}</p>`;
             return;
         }
@@ -487,7 +505,8 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             let query = cliente
                 .from('produtos')
-                .select('id_produto, produto, quantidade, preco, imagem');
+                .select('id_produto, produto, quantidade, preco, imagem, status')
+                .not('status', 'is', false);
 
             if (termo !== '') {
                 query = query.ilike('produto', `%${termo}%`);
@@ -502,7 +521,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            produtosCatalogo = data || [];
+            produtosCatalogo = (data || []).filter((item) => produtoEstaAtivo(item));
             renderizarCatalogo(termo);
         } catch (err) {
             console.error('Erro inesperado ao carregar produtos:', err);
@@ -708,7 +727,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const idsProdutos = carrinho.map((item) => Number(item.id_produto));
             const { data: produtosAtuais, error: erroConsulta } = await cliente
                 .from('produtos')
-                .select('id_produto, produto, quantidade')
+                .select('id_produto, produto, quantidade, status')
                 .in('id_produto', idsProdutos);
 
             if (erroConsulta) {
@@ -717,13 +736,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const mapaEstoqueAtual = new Map();
+            const mapaProdutosAtual = new Map();
             (produtosAtuais || []).forEach((p) => {
-                mapaEstoqueAtual.set(Number(p.id_produto), Number(p.quantidade ?? 0));
+                mapaProdutosAtual.set(Number(p.id_produto), p);
             });
 
             for (const item of carrinho) {
-                const saldoBanco = mapaEstoqueAtual.get(Number(item.id_produto)) ?? 0;
+                const prodBanco = mapaProdutosAtual.get(Number(item.id_produto));
+                if (!prodBanco || !produtoEstaAtivo(prodBanco)) {
+                    exibirMensagem(
+                        `O produto "${item.produto}" foi inativado e não está mais disponível para venda.`
+                    );
+                    await carregarProdutos(inputPesquisa ? inputPesquisa.value : '');
+                    return;
+                }
+
+                const saldoBanco = Number(prodBanco.quantidade ?? 0);
                 if (saldoBanco < Number(item.quantidade)) {
                     exibirMensagem(
                         `Estoque insuficiente para "${item.produto}". Disponível no momento: ${saldoBanco}.`
@@ -756,7 +784,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             for (const item of carrinho) {
-                const saldoAnterior = mapaEstoqueAtual.get(Number(item.id_produto)) ?? 0;
+                const prodBanco = mapaProdutosAtual.get(Number(item.id_produto));
+                const saldoAnterior = Number(prodBanco?.quantidade ?? 0);
                 const novaQuantidade = Math.max(0, saldoAnterior - Number(item.quantidade));
 
                 const { error: erroEstoque } = await cliente

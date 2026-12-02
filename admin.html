@@ -28,12 +28,13 @@
             </div>
         </header>
 
-        <!-- Caixinha didática para os alunos acompanharem o ID capturado ao clicar -->
-        <section class="didatica-id" aria-label="Explicação didática de captura de ID">
-            <strong>Como o ID funciona para Atualizar / Deletar:</strong>
+        <!-- Caixinha didática para os alunos acompanharem o ID capturado ou o status alterado -->
+        <section class="didatica-id" aria-label="Explicação didática de captura de ID e status">
+            <strong>Como o ID funciona para Atualizar / Status (Ativo ou Inativo):</strong>
             <span id="painel-id-didatico">
-                Clique em <em>Atualizar</em> ou <em>Deletar</em> em qualquer linha da tabela para ver o
-                <code>id_produto</code> sendo enviado via URL (<code>?id=...</code>).
+                Clique em <em>Atualizar</em> para ver o <code>id_produto</code> sendo enviado via URL
+                (<code>?id=...</code>), ou clique no botão de <em>Ativo</em> / <em>Inativo</em> para alternar
+                a coluna <code>status</code> direto na tabela <code>produtos</code> sem apagar o registro.
             </span>
         </section>
 
@@ -54,12 +55,13 @@
                             <th>Validade</th>
                             <th>Preço</th>
                             <th>Fornecedor (ID)</th>
+                            <th>Status</th>
                             <th>Ações</th>
                         </tr>
                     </thead>
                     <tbody id="corpo-tabela-produtos">
                         <tr>
-                            <td colspan="8" class="tabela-vazia">Carregando produtos...</td>
+                            <td colspan="9" class="tabela-vazia">Carregando produtos...</td>
                         </tr>
                     </tbody>
                 </table>

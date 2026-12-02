@@ -1,6 +1,7 @@
 // js/admin.js
-// Painel administrativo: protege a rota para 'admin', lista produtos em tabela
-// e mostra didaticamente como capturar o id_produto para atualizar.html e deletar.html
+// Painel administrativo: protege a rota para 'admin', lista produtos em tabela,
+// mostra didaticamente como capturar o id_produto para atualizar.html
+// e alterna a coluna booleana 'status' (Ativo / Inativo) via UPDATE no Supabase
 
 document.addEventListener('DOMContentLoaded', () => {
     const infoAdmin = document.getElementById('info-admin');
@@ -8,6 +9,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const corpoTabela = document.getElementById('corpo-tabela-produtos');
     const painelIdDidatico = document.getElementById('painel-id-didatico');
     const mensagem = document.getElementById('mensagem');
+
+    let produtosCache = [];
+    let alternandoId = null;
 
     function obterClienteSupabase() {
         if (typeof _supabase !== 'undefined' && _supabase) {
@@ -44,11 +48,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function formatarData(dataIso) {
         if (!dataIso) return '—';
-        const partes = String(dataIso).split('-');
+        const partes = String(dataIso).slice(0, 10).split('-');
         if (partes.length === 3) {
             return `${partes[2]}/${partes[1]}/${partes[0]}`;
         }
         return dataIso;
+    }
+
+    // Normaliza coluna 'status' (bool): se vier null/undefined em registro antigo, considera true (Ativo)
+    function normalizarStatus(valorStatus) {
+        if (valorStatus === false || valorStatus === 'false' || valorStatus === 0) {
+            return false;
+        }
+        return true;
     }
 
     // PASSO 0 (Segurança): Garante que apenas usuário com perfil 'admin' acesse admin.html
@@ -76,24 +88,16 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    /**
-     * PASSO 2 & 3 (Didático): Recebe o ID do produto clicado e a página destino
-     * ('atualizar.html' ou 'deletar.html'), mostra na tela como o ID foi capturado
-     * e envia o ID na URL via query string (?id=...).
-     */
-    function prepararAcaoPorId(paginaDestino, produtoObj) {
-        // Garante que estamos trabalhando com o número/identificador exato do registro
+    function prepararAtualizacaoPorId(produtoObj) {
         const idProduto = produtoObj.id_produto;
 
-        // Opcional didático: também salva no localStorage caso a turma prefira ler de lá
         try {
             localStorage.setItem('idProdutoSelecionado', String(idProduto));
         } catch (err) {
             console.warn('Não foi possível salvar idProdutoSelecionado:', err);
         }
 
-        // Monta a URL com parâmetro de query: ex. atualizar.html?id=5
-        const urlDestino = `${paginaDestino}?id=${encodeURIComponent(idProduto)}`;
+        const urlDestino = `atualizar.html?id=${encodeURIComponent(idProduto)}`;
 
         if (painelIdDidatico) {
             painelIdDidatico.innerHTML =
@@ -104,13 +108,75 @@ document.addEventListener('DOMContentLoaded', () => {
         window.location.href = urlDestino;
     }
 
-    // PASSO 1 (Didático): Cria uma linha <tr> para cada produto vindo do Supabase
-    // e liga cada botão ("Atualizar" / "Deletar") ao id_produto daquela linha.
+    // Atualiza apenas a coluna 'status' (bool) na tabela 'produtos' (sem executar DELETE)
+    async function alternarStatusProduto(produtoObj) {
+        const cliente = obterClienteSupabase();
+        if (!cliente) {
+            exibirMensagem('Conexão com o banco não inicializada.');
+            return;
+        }
+
+        const idNum = Number(produtoObj.id_produto);
+        if (!idNum || alternandoId === idNum) return;
+
+        const statusAtual = normalizarStatus(produtoObj.status);
+        const novoStatus = !statusAtual;
+
+        alternandoId = idNum;
+        exibirMensagem('');
+        renderizarTabela();
+
+        try {
+            const { error } = await cliente
+                .from('produtos')
+                .update({ status: novoStatus })
+                .eq('id_produto', idNum);
+
+            if (error) {
+                console.error('Erro ao atualizar status do produto:', error);
+                exibirMensagem('Erro ao atualizar status: ' + error.message);
+                return;
+            }
+
+            produtosCache = produtosCache.map((item) => {
+                if (Number(item.id_produto) === idNum) {
+                    return { ...item, status: novoStatus };
+                }
+                return item;
+            });
+
+            const rotuloNovo = novoStatus ? 'Ativo' : 'Inativo';
+
+            if (painelIdDidatico) {
+                painelIdDidatico.innerHTML =
+                    `Produto <strong>#${idNum}</strong> (${produtoObj.produto}) atualizado via ` +
+                    `<code>UPDATE produtos SET status = ${novoStatus}</code> → Status atual: <strong>${rotuloNovo}</strong>.`;
+            }
+
+            exibirMensagem(
+                `Produto "${produtoObj.produto}" (#${idNum}) agora está ${rotuloNovo}.`,
+                '#15803d'
+            );
+        } catch (err) {
+            console.error('Erro inesperado ao atualizar status:', err);
+            exibirMensagem('Erro inesperado ao atualizar o status do produto.');
+        } finally {
+            alternandoId = null;
+            renderizarTabela();
+        }
+    }
+
     function criarLinhaProduto(item) {
         const tr = document.createElement('tr');
+        const idProd = Number(item.id_produto);
+        const isAtivo = normalizarStatus(item.status);
+        const estaSalvando = alternandoId === idProd;
 
-        // Guardamos também o ID no atributo data-id da linha para facilitar a leitura no DOM
-        tr.dataset.idProduto = item.id_produto;
+        tr.dataset.idProduto = idProd;
+
+        const rotuloStatus = isAtivo ? 'Ativo' : 'Inativo';
+        const classeBadge = isAtivo ? 'badge-ativo' : 'badge-inativo';
+        const classeBotaoStatus = isAtivo ? 'btn-status-ativo' : 'btn-status-inativo';
 
         tr.innerHTML = `
             <td><strong>#${item.id_produto}</strong></td>
@@ -120,30 +186,43 @@ document.addEventListener('DOMContentLoaded', () => {
             <td>${formatarData(item.validade)}</td>
             <td>${formatarMoeda(item.preco)}</td>
             <td>${item.id_fornecedor ?? '—'}</td>
+            <td><span class="badge-status ${classeBadge}">${rotuloStatus}</span></td>
             <td class="celula-acoes">
                 <button type="button" class="btn-acao btn-atualizar" data-id="${item.id_produto}">
                     Atualizar
                 </button>
-                <button type="button" class="btn-acao btn-deletar" data-id="${item.id_produto}">
-                    Deletar
+                <button type="button" class="btn-acao btn-status ${classeBotaoStatus}" data-id="${item.id_produto}" ${estaSalvando ? 'disabled' : ''}>
+                    ${estaSalvando ? 'Salvando...' : rotuloStatus}
                 </button>
             </td>
         `;
 
-        // Captura o botão "Atualizar" desta linha específica
         const btnAtualizar = tr.querySelector('.btn-atualizar');
         btnAtualizar.addEventListener('click', () => {
-            // Aqui pegamos o ID direto do objeto (ou poderíamos ler btnAtualizar.dataset.id)
-            prepararAcaoPorId('atualizar.html', item);
+            prepararAtualizacaoPorId(item);
         });
 
-        // Captura o botão "Deletar" desta linha específica
-        const btnDeletar = tr.querySelector('.btn-deletar');
-        btnDeletar.addEventListener('click', () => {
-            prepararAcaoPorId('deletar.html', item);
+        const btnStatus = tr.querySelector('.btn-status');
+        btnStatus.addEventListener('click', () => {
+            alternarStatusProduto(item);
         });
 
         return tr;
+    }
+
+    function renderizarTabela() {
+        if (!corpoTabela) return;
+
+        corpoTabela.innerHTML = '';
+
+        if (!produtosCache || produtosCache.length === 0) {
+            corpoTabela.innerHTML = '<tr><td colspan="9" class="tabela-vazia">Nenhum produto cadastrado na tabela produtos.</td></tr>';
+            return;
+        }
+
+        produtosCache.forEach((item) => {
+            corpoTabela.appendChild(criarLinhaProduto(item));
+        });
     }
 
     async function carregarProdutosTabela() {
@@ -151,7 +230,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const cliente = obterClienteSupabase();
         if (!cliente) {
-            corpoTabela.innerHTML = '<tr><td colspan="8" class="tabela-vazia">Conexão com o banco não inicializada.</td></tr>';
+            corpoTabela.innerHTML = '<tr><td colspan="9" class="tabela-vazia">Conexão com o banco não inicializada.</td></tr>';
             exibirMensagem('Verifique js/conectar.js e o SDK do Supabase.');
             return;
         }
@@ -159,29 +238,21 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const { data, error } = await cliente
                 .from('produtos')
-                .select('id_produto, produto, quantidade, lote, validade, id_fornecedor, preco')
+                .select('id_produto, produto, quantidade, lote, validade, id_fornecedor, preco, status')
                 .order('id_produto', { ascending: true });
 
             if (error) {
                 console.error('Erro ao buscar produtos:', error);
-                corpoTabela.innerHTML = '<tr><td colspan="8" class="tabela-vazia">Erro ao carregar produtos.</td></tr>';
+                corpoTabela.innerHTML = '<tr><td colspan="9" class="tabela-vazia">Erro ao carregar produtos.</td></tr>';
                 exibirMensagem('Erro ao buscar produtos: ' + error.message);
                 return;
             }
 
-            corpoTabela.innerHTML = '';
-
-            if (!data || data.length === 0) {
-                corpoTabela.innerHTML = '<tr><td colspan="8" class="tabela-vazia">Nenhum produto cadastrado na tabela produtos.</td></tr>';
-                return;
-            }
-
-            data.forEach((item) => {
-                corpoTabela.appendChild(criarLinhaProduto(item));
-            });
+            produtosCache = data || [];
+            renderizarTabela();
         } catch (err) {
             console.error('Erro inesperado ao carregar tabela:', err);
-            corpoTabela.innerHTML = '<tr><td colspan="8" class="tabela-vazia">Erro inesperado ao carregar produtos.</td></tr>';
+            corpoTabela.innerHTML = '<tr><td colspan="9" class="tabela-vazia">Erro inesperado ao carregar produtos.</td></tr>';
         }
     }
 
