@@ -7,10 +7,10 @@
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/responsivo.css">
-    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/fornecedor.css">
 </head>
 
-<body>
+<body class="fornecedor-page">
 
     <div class="app-container">
 
@@ -20,6 +20,42 @@
         </header>
 
         <main class="login-container">
+
+            <!-- Imagem ilustrativa alinhada à proposta de fornecedores e logística -->
+            <div class="fornecedor-imagem-box">
+                <svg
+                    class="fornecedor-imagem-estoque"
+                    viewBox="0 0 320 120"
+                    role="img"
+                    aria-label="Ilustração de cadastro de fornecedor e entrega de estoque"
+                >
+                    <rect x="4" y="4" width="312" height="112" rx="12" fill="#f1f5f9" stroke="#e2e8f0" />
+                    <rect x="28" y="86" width="264" height="7" rx="3.5" fill="#94a3b8" />
+
+                    <!-- Card de fornecedor / empresa -->
+                    <rect x="34" y="24" width="112" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1" />
+                    <rect x="46" y="36" width="22" height="28" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6" />
+                    <rect x="51" y="42" width="5" height="5" fill="#2563eb" />
+                    <rect x="58" y="42" width="5" height="5" fill="#2563eb" />
+                    <rect x="51" y="51" width="5" height="5" fill="#2563eb" />
+                    <rect x="58" y="51" width="5" height="5" fill="#2563eb" />
+                    <rect x="76" y="38" width="56" height="6" rx="3" fill="#334155" />
+                    <rect x="76" y="50" width="44" height="5" rx="2.5" fill="#cbd5e1" />
+                    <rect x="76" y="60" width="34" height="5" rx="2.5" fill="#93c5fd" />
+
+                    <!-- Seta de abastecimento -->
+                    <path d="M156 50 H178" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" />
+                    <path d="M173 45 L179 50 L173 55" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+
+                    <!-- Caixas de estoque abastecidas -->
+                    <rect x="188" y="42" width="52" height="44" rx="6" fill="#2563eb" />
+                    <path d="M188 55 H240" stroke="#93c5fd" stroke-width="2.5" />
+                    <rect x="209" y="42" width="10" height="13" fill="#1e3a8a" opacity="0.4" />
+
+                    <rect x="246" y="32" width="42" height="54" rx="6" fill="#16a34a" />
+                    <path d="M246 46 H288" stroke="#86efac" stroke-width="2.5" />
+                </svg>
+            </div>
 
             <h2>Cadastro de Fornecedor</h2>
             <p>Preencha os dados abaixo para cadastrar um fornecedor.</p>

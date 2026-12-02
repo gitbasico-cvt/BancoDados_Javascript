@@ -1,0 +1,139 @@
+/* css/fornecedor.css */
+/* Centralização completa da tela de fornecedor, imagem ilustrativa e interatividade */
+
+body.fornecedor-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px 16px;
+}
+
+body.fornecedor-page .app-container {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+body.fornecedor-page header {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+body.fornecedor-page footer {
+    width: 100%;
+    text-align: center;
+    margin-top: 18px;
+}
+
+.fornecedor-page .login-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    text-align: center;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.fornecedor-imagem-box {
+    width: 100%;
+    margin-bottom: 16px;
+}
+
+.fornecedor-imagem-estoque {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+    transition: transform 0.25s ease;
+}
+
+.fornecedor-imagem-box:hover .fornecedor-imagem-estoque {
+    transform: scale(1.02);
+}
+
+.fornecedor-page .login-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 12px;
+}
+
+.fornecedor-page .input-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+}
+
+.fornecedor-page .input-group label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.fornecedor-page .input-group input,
+.fornecedor-page .input-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    color: #0f172a;
+    background-color: #ffffff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fornecedor-page .input-group input:focus,
+.fornecedor-page .input-group select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.fornecedor-page .login-form button {
+    width: 100%;
+    transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fornecedor-page .login-form button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+}
+
+.fornecedor-page .login-form button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.fornecedor-page .mensagem {
+    min-height: 1.25rem;
+    margin-top: 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+@media (max-width: 520px) {
+    body.fornecedor-page {
+        padding: 16px 12px;
+    }
+
+    .fornecedor-page .login-container {
+        padding: 24px 16px;
+    }
+}

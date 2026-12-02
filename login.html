@@ -12,7 +12,7 @@
    
 </head>
 
-<body>
+<body class="login-page">
     <!-- Indicador de status da conexão no canto superior esquerdo -->
     <div id="status-conexao" class="status-conexao desconectado" aria-live="polite">
         <span id="status-icone" class="status-icone" aria-hidden="true"></span>
@@ -27,6 +27,35 @@
         </header>
 
         <main class="login-container">
+
+            <!-- Imagem ilustrativa alinhada à proposta de controle de estoque -->
+            <div class="login-imagem-box">
+                <svg
+                    class="login-imagem-estoque"
+                    viewBox="0 0 320 120"
+                    role="img"
+                    aria-label="Ilustração de controle de estoque e caixas organizadas"
+                >
+                    <rect x="4" y="4" width="312" height="112" rx="12" fill="#f1f5f9" stroke="#e2e8f0" />
+                    <rect x="28" y="84" width="264" height="7" rx="3.5" fill="#94a3b8" />
+
+                    <!-- Caixa 1 -->
+                    <rect x="48" y="42" width="54" height="42" rx="6" fill="#2563eb" />
+                    <path d="M48 55 H102" stroke="#93c5fd" stroke-width="2.5" />
+                    <rect x="70" y="42" width="10" height="13" fill="#1e3a8a" opacity="0.4" />
+
+                    <!-- Caixa 2 -->
+                    <rect x="116" y="30" width="62" height="54" rx="7" fill="#16a34a" />
+                    <path d="M116 45 H178" stroke="#86efac" stroke-width="2.5" />
+                    <rect x="142" y="30" width="10" height="15" fill="#14532d" opacity="0.35" />
+
+                    <!-- Painel resumo -->
+                    <rect x="196" y="24" width="96" height="50" rx="8" fill="#ffffff" stroke="#cbd5e1" />
+                    <rect x="208" y="35" width="44" height="6" rx="3" fill="#334155" />
+                    <rect x="208" y="47" width="72" height="5" rx="2.5" fill="#cbd5e1" />
+                    <rect x="208" y="57" width="54" height="5" rx="2.5" fill="#cbd5e1" />
+                </svg>
+            </div>
 
             <h2>Acesso ao Sistema</h2>
             <p>Informe seu login e senha para continuar.</p>

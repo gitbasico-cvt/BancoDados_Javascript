@@ -1,5 +1,6 @@
 // js/produto.js
-// Responsável por carregar fornecedores e cadastrar produtos na tabela 'produtos'
+// Responsável por carregar apenas fornecedores ativos (status !== false)
+// e cadastrar produtos na tabela 'produtos'
 
 const formProduto = document.getElementById('form-produto');
 const selectFornecedor = document.getElementById('id_fornecedor');
@@ -7,7 +8,18 @@ const btnCadastrarProduto = document.getElementById('btn-cadastrar-produto');
 const btnVoltar = document.getElementById('btn-voltar');
 const mensagem = document.getElementById('mensagem');
 
-// Carrega os fornecedores cadastrados na tabela 'fornecedor' para o campo <select>
+// Retorna false apenas quando status for explicitamente false (inativo);
+// true ou null/undefined (registros antigos sem status) são tratados como ativos
+function fornecedorEstaAtivo(fornecedor) {
+    if (!fornecedor) return false;
+    const st = fornecedor.status;
+    if (st === false || st === 'false' || st === 0) {
+        return false;
+    }
+    return true;
+}
+
+// Carrega apenas os fornecedores ativos da tabela 'fornecedor' para o campo <select>
 async function carregarFornecedores() {
     if (!selectFornecedor) return;
 
@@ -19,7 +31,8 @@ async function carregarFornecedores() {
     try {
         const { data, error } = await _supabase
             .from('fornecedor')
-            .select('id_fornecedor, nome')
+            .select('id_fornecedor, nome, status')
+            .not('status', 'is', false)
             .order('nome', { ascending: true });
 
         if (error) {
@@ -28,14 +41,16 @@ async function carregarFornecedores() {
             return;
         }
 
+        const fornecedoresAtivos = (data || []).filter((f) => fornecedorEstaAtivo(f));
+
         selectFornecedor.innerHTML = '<option value="">Selecione um fornecedor</option>';
 
-        if (!data || data.length === 0) {
-            selectFornecedor.innerHTML = '<option value="">Nenhum fornecedor cadastrado</option>';
+        if (fornecedoresAtivos.length === 0) {
+            selectFornecedor.innerHTML = '<option value="">Nenhum fornecedor ativo disponível</option>';
             return;
         }
 
-        data.forEach((fornecedor) => {
+        fornecedoresAtivos.forEach((fornecedor) => {
             const option = document.createElement('option');
             option.value = fornecedor.id_fornecedor;
             option.textContent = `${fornecedor.nome} (#${fornecedor.id_fornecedor})`;
@@ -63,8 +78,15 @@ if (formProduto) {
             lote: parseInt(document.getElementById('lote').value, 10),
             validade: document.getElementById('validade').value,
             preco: parseFloat(document.getElementById('preco').value),
-            imagem: valorImagem !== '' ? valorImagem : null
+            imagem: valorImagem !== '' ? valorImagem : null,
+            status: true
         };
+
+        if (!novoProduto.id_fornecedor) {
+            mensagem.textContent = 'Selecione um fornecedor ativo antes de cadastrar o produto.';
+            mensagem.style.color = '#b91c1c';
+            return;
+        }
 
         if (typeof _supabase === 'undefined' || !_supabase) {
             mensagem.textContent = 'Conexão com o banco não inicializada.';

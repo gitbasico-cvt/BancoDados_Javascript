@@ -7,10 +7,10 @@
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/responsivo.css">
-    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="css/produtos.css">
 </head>
 
-<body>
+<body class="produto-page">
 
     <div class="app-container">
 
@@ -20,6 +20,43 @@
         </header>
 
         <main class="login-container">
+
+            <!-- Imagem ilustrativa alinhada à proposta de cadastro de produtos e lotes -->
+            <div class="produto-imagem-box">
+                <svg
+                    class="produto-imagem-estoque"
+                    viewBox="0 0 320 120"
+                    role="img"
+                    aria-label="Ilustração de cadastro de produto, etiqueta de preço e controle de lote"
+                >
+                    <rect x="4" y="4" width="312" height="112" rx="12" fill="#f1f5f9" stroke="#e2e8f0" />
+                    <rect x="28" y="86" width="264" height="7" rx="3.5" fill="#94a3b8" />
+
+                    <!-- Produto / Caixa principal -->
+                    <rect x="44" y="34" width="66" height="52" rx="7" fill="#2563eb" />
+                    <path d="M44 50 H110" stroke="#93c5fd" stroke-width="2.5" />
+                    <rect x="71" y="34" width="12" height="16" fill="#1e3a8a" opacity="0.4" />
+                    <circle cx="77" cy="70" r="9" fill="#ffffff" opacity="0.9" />
+                    <path
+                        d="M77 66 V74 M73 70 H81"
+                        stroke="#1d4ed8"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                    />
+
+                    <!-- Caixa secundária (lote / validade) -->
+                    <rect x="122" y="46" width="52" height="40" rx="6" fill="#16a34a" />
+                    <path d="M122 59 H174" stroke="#86efac" stroke-width="2.5" />
+                    <rect x="142" y="46" width="12" height="13" fill="#14532d" opacity="0.35" />
+
+                    <!-- Card de ficha do produto / preço -->
+                    <rect x="188" y="22" width="104" height="54" rx="8" fill="#ffffff" stroke="#cbd5e1" />
+                    <rect x="200" y="33" width="56" height="6" rx="3" fill="#334155" />
+                    <rect x="200" y="45" width="76" height="5" rx="2.5" fill="#cbd5e1" />
+                    <rect x="200" y="57" width="46" height="10" rx="5" fill="#eff6ff" stroke="#93c5fd" />
+                    <rect x="207" y="60.5" width="32" height="3" rx="1.5" fill="#1d4ed8" />
+                </svg>
+            </div>
 
             <h2>Cadastro de Produto</h2>
             <p>Preencha os dados abaixo para cadastrar um produto.</p>
@@ -39,11 +76,11 @@
                     >
                 </div>
 
-                <!-- Fornecedor (FK: id_fornecedor) -->
+                <!-- Fornecedor ativo (FK: id_fornecedor) -->
                 <div class="input-group">
                     <label for="id_fornecedor">Fornecedor</label>
                     <select id="id_fornecedor" name="id_fornecedor" required>
-                        <option value="">Carregando fornecedores...</option>
+                        <option value="">Carregando fornecedores ativos...</option>
                     </select>
                 </div>
 

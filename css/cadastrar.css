@@ -1,0 +1,139 @@
+/* css/cadastrar.css */
+/* Centralização completa da tela de cadastro, imagem ilustrativa e interatividade */
+
+body.cadastro-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px 16px;
+}
+
+body.cadastro-page .app-container {
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+body.cadastro-page header {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+body.cadastro-page footer {
+    width: 100%;
+    text-align: center;
+    margin-top: 18px;
+}
+
+.cadastro-page .login-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    text-align: center;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.cadastro-imagem-box {
+    width: 100%;
+    margin-bottom: 16px;
+}
+
+.cadastro-imagem-estoque {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+    transition: transform 0.25s ease;
+}
+
+.cadastro-imagem-box:hover .cadastro-imagem-estoque {
+    transform: scale(1.02);
+}
+
+.cadastro-page .login-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 12px;
+}
+
+.cadastro-page .input-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+}
+
+.cadastro-page .input-group label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.cadastro-page .input-group input,
+.cadastro-page .input-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    color: #0f172a;
+    background-color: #ffffff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cadastro-page .input-group input:focus,
+.cadastro-page .input-group select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.cadastro-page .login-form button {
+    width: 100%;
+    transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cadastro-page .login-form button:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+}
+
+.cadastro-page .login-form button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.cadastro-page .mensagem {
+    min-height: 1.25rem;
+    margin-top: 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+@media (max-width: 520px) {
+    body.cadastro-page {
+        padding: 16px 12px;
+    }
+
+    .cadastro-page .login-container {
+        padding: 24px 16px;
+    }
+}
