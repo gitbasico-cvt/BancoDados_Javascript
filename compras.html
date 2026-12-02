@@ -31,12 +31,54 @@
 
         <main class="compras-layout">
 
-            <!-- Catálogo de produtos -->
+            <!-- Catálogo de produtos + filtro em tempo real (LIKE / ILIKE) -->
             <section class="compras-catalogo" aria-label="Produtos disponíveis">
-                <h2>Produtos Disponíveis</h2>
+                <div class="catalogo-topo">
+                    <h2>Produtos Disponíveis</h2>
+                    <span id="contador-resultados" class="contador-resultados"></span>
+                </div>
+
+                <!-- Barra de pesquisa a cada caractere digitado -->
+                <div class="barra-pesquisa">
+                    <input
+                        type="search"
+                        id="input-pesquisa-produto"
+                        class="input-pesquisa"
+                        placeholder="Digite o nome do produto para filtrar (ex.: mouse, caderno)..."
+                        autocomplete="off"
+                        aria-label="Pesquisar produto por nome"
+                    >
+                    <button type="button" id="btn-limpar-pesquisa" class="btn-outline btn-limpar-pesquisa">
+                        Limpar
+                    </button>
+                </div>
+
+                <!-- Filtro rápido de estoque -->
+                <div class="filtros-rapidos">
+                    <button type="button" id="btn-filtro-todos" class="btn-filtro ativo">
+                        Todos os produtos
+                    </button>
+                    <button type="button" id="btn-filtro-estoque" class="btn-filtro">
+                        Apenas em estoque
+                    </button>
+                </div>
+
                 <div id="grid-compras" class="grid-produtos">
                     <p class="vitrine-carregando">Carregando produtos...</p>
                 </div>
+
+                <!-- Histórico simples de compras do usuário logado -->
+                <section class="minhas-compras-secao" aria-label="Minhas compras">
+                    <div class="catalogo-topo">
+                        <h2>Minhas Compras</h2>
+                        <button type="button" id="btn-atualizar-historico" class="btn-outline btn-pequeno">
+                            Atualizar histórico
+                        </button>
+                    </div>
+                    <div id="lista-minhas-compras" class="lista-minhas-compras">
+                        <p class="carrinho-vazio">Carregando histórico...</p>
+                    </div>
+                </section>
             </section>
 
             <!-- Carrinho de compras -->
@@ -47,10 +89,58 @@
                     <p class="carrinho-vazio">Seu carrinho está vazio.</p>
                 </div>
 
+                <!-- Bloco opcional de Cupom de Desconto -->
+                <div class="cupom-box">
+                    <label class="cupom-toggle">
+                        <input type="checkbox" id="check-possui-cupom">
+                        <span>Possuo um cupom de desconto</span>
+                    </label>
+
+                    <div id="area-campo-cupom" class="area-campo-cupom oculto">
+                        <div class="cupom-input-grupo">
+                            <input
+                                type="text"
+                                id="input-cupom"
+                                class="input-cupom"
+                                placeholder="Ex.: ESTOQUE10"
+                                autocomplete="off"
+                                disabled
+                            >
+                            <button type="button" id="btn-aplicar-cupom" class="btn-outline btn-aplicar-cupom" disabled>
+                                Aplicar
+                            </button>
+                        </div>
+                        <small id="feedback-cupom" class="feedback-cupom" aria-live="polite"></small>
+                    </div>
+                </div>
+
+                <!-- Forma de pagamento -->
+                <div class="pagamento-box">
+                    <label for="select-forma-pagamento" class="pagamento-label">
+                        Forma de Pagamento
+                    </label>
+                    <select id="select-forma-pagamento" class="select-pagamento">
+                        <option value="cartao">Cartão</option>
+                        <option value="pix">Pix (10% de desconto — acumulável com cupom)</option>
+                    </select>
+                </div>
+
                 <div class="carrinho-resumo">
                     <div class="carrinho-linha">
                         <span>Total de itens:</span>
                         <strong id="total-itens">0</strong>
+                    </div>
+                    <div class="carrinho-linha">
+                        <span>Subtotal:</span>
+                        <strong id="subtotal-valor">R$ 0,00</strong>
+                    </div>
+                    <div id="linha-desconto-cupom" class="carrinho-linha carrinho-desconto oculto">
+                        <span>Cupom (<span id="codigo-cupom-aplicado"></span>):</span>
+                        <strong id="valor-desconto-cupom">- R$ 0,00</strong>
+                    </div>
+                    <div id="linha-desconto-pix" class="carrinho-linha carrinho-desconto oculto">
+                        <span>Desconto Pix (10%):</span>
+                        <strong id="valor-desconto-pix">- R$ 0,00</strong>
                     </div>
                     <div class="carrinho-linha carrinho-total">
                         <span>Total:</span>
