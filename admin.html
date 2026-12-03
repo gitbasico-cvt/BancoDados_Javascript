@@ -27,6 +27,9 @@
                 <button type="button" id="btn-abrir-modal-fornecedores" class="btn-outline">
                     Fornecedores
                 </button>
+                <button type="button" id="btn-abrir-modal-validade" class="btn-outline">
+                    Verificar Validade
+                </button>
                 <button type="button" id="btn-sair" class="btn-outline">Sair</button>
             </div>
         </header>
@@ -139,6 +142,115 @@
                     <tbody id="corpo-tabela-fornecedores">
                         <tr>
                             <td colspan="5" class="tabela-vazia">Carregando fornecedores...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Verificação de Validade (Verde - Tá tudo Ok / Amarelo - Requer atenção / Vermelho - Fora da Validade) -->
+    <div
+        id="modal-validade"
+        class="modal-overlay oculto"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-modal-validade"
+    >
+        <div class="modal-box modal-box-amplo">
+            <div class="modal-header">
+                <div>
+                    <h2 id="titulo-modal-validade">Verificar Validade, Lote e Estoque</h2>
+                    <p class="modal-subtitulo">
+                        Acompanha validade por <code>lote</code>, saldo disponível em <code>produtos</code> e histórico em <code>vendas</code>.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    id="btn-fechar-modal-validade"
+                    class="btn-fechar-modal"
+                    aria-label="Fechar modal de verificação de validade"
+                >
+                    &times;
+                </button>
+            </div>
+
+            <!-- Resumo de alertas por cor -->
+            <div class="resumo-validade" aria-label="Resumo de alertas de validade">
+                <span id="resumo-validade-verde" class="alerta-validade alerta-verde">
+                    Verde - Tá tudo Ok: 0
+                </span>
+                <span id="resumo-validade-amarelo" class="alerta-validade alerta-amarelo">
+                    Amarelo - Requer atenção: 0
+                </span>
+                <span id="resumo-validade-vermelho" class="alerta-validade alerta-vermelho">
+                    Vermelho - Fora da Validade: 0
+                </span>
+            </div>
+
+            <div class="modal-controles">
+                <div class="filtros-fornecedor" role="group" aria-label="Filtrar produtos por alerta de validade">
+                    <button
+                        type="button"
+                        id="btn-validade-todos"
+                        class="btn-filtro-status ativo"
+                    >
+                        Todos
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-validade-vermelho"
+                        class="btn-filtro-status"
+                    >
+                        Vermelho - Fora da Validade
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-validade-amarelo"
+                        class="btn-filtro-status"
+                    >
+                        Amarelo - Requer atenção
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-validade-verde"
+                        class="btn-filtro-status"
+                    >
+                        Verde - Tá tudo Ok
+                    </button>
+                </div>
+
+                <div class="controle-estoque-validade">
+                    <label for="select-filtro-estoque-validade" class="label-estoque-validade">
+                        Estoque do lote:
+                    </label>
+                    <select id="select-filtro-estoque-validade" class="select-estoque-validade">
+                        <option value="com-estoque" selected>Apenas com estoque (&gt; 0)</option>
+                        <option value="todos-lotes">Todos os lotes (incl. zerados)</option>
+                    </select>
+                    <span id="contador-validade" class="contador-fornecedores">0 lote(s)</span>
+                </div>
+            </div>
+
+            <p id="mensagem-modal-validade" class="mensagem-modal" aria-live="polite"></p>
+
+            <div class="tabela-responsiva modal-tabela-scroll">
+                <table class="tabela-admin">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Produto</th>
+                            <th>Lote</th>
+                            <th>Fornecedor</th>
+                            <th>Estoque / Vendas</th>
+                            <th>Validade</th>
+                            <th>Dias</th>
+                            <th>Alerta</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-tabela-validade">
+                        <tr>
+                            <td colspan="8" class="tabela-vazia">Carregando validade dos produtos...</td>
                         </tr>
                     </tbody>
                 </table>
