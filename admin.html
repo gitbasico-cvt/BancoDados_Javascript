@@ -24,6 +24,9 @@
             <div class="acoes-topo">
                 <a href="produtos.html" class="btn-primary btn-link-acao">+ Cadastrar Produto</a>
                 <a href="fornecedor.html" class="btn-outline btn-link-acao">+ Cadastrar Fornecedor</a>
+                <button type="button" id="btn-abrir-modal-fornecedores" class="btn-outline">
+                    Fornecedores
+                </button>
                 <button type="button" id="btn-sair" class="btn-outline">Sair</button>
             </div>
         </header>
@@ -72,6 +75,75 @@
             <p>&copy; 2026 Estoque Fácil</p>
         </footer>
 
+    </div>
+
+    <!-- Modal de Fornecedores (Ativos / Inativos + alteração de status) -->
+    <div
+        id="modal-fornecedores"
+        class="modal-overlay oculto"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-modal-fornecedores"
+    >
+        <div class="modal-box">
+            <div class="modal-header">
+                <div>
+                    <h2 id="titulo-modal-fornecedores">Gerenciar Fornecedores</h2>
+                    <p id="resumo-modal-fornecedores" class="modal-subtitulo">
+                        Filtre entre fornecedores ativos e inativos para alterar o status.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    id="btn-fechar-modal-fornecedores"
+                    class="btn-fechar-modal"
+                    aria-label="Fechar modal de fornecedores"
+                >
+                    &times;
+                </button>
+            </div>
+
+            <div class="modal-controles">
+                <div class="filtros-fornecedor" role="group" aria-label="Filtrar fornecedores por status">
+                    <button
+                        type="button"
+                        id="btn-fornecedores-ativos"
+                        class="btn-filtro-status ativo"
+                    >
+                        Ativos
+                    </button>
+                    <button
+                        type="button"
+                        id="btn-fornecedores-inativos"
+                        class="btn-filtro-status"
+                    >
+                        Inativos
+                    </button>
+                </div>
+                <span id="contador-fornecedores" class="contador-fornecedores">0 fornecedor(es)</span>
+            </div>
+
+            <p id="mensagem-modal-fornecedores" class="mensagem-modal" aria-live="polite"></p>
+
+            <div class="tabela-responsiva modal-tabela-scroll">
+                <table class="tabela-admin">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Fornecedor</th>
+                            <th>Contato</th>
+                            <th>Status</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-tabela-fornecedores">
+                        <tr>
+                            <td colspan="5" class="tabela-vazia">Carregando fornecedores...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
     <!-- 1. SDK do Supabase -->

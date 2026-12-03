@@ -7,35 +7,31 @@
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/responsivo.css">
-    <link rel="stylesheet" href="css/login.css">
     <link rel="stylesheet" href="css/vitrine.css">
 </head>
 
-<body>
+<body class="vitrine-page">
 
     <div class="app-container vitrine-container">
 
         <header class="vitrine-header">
-            <div>
-                <h1>Estoque Fácil</h1>
-                <p>Catálogo de produtos e controle de estoque</p>
-            </div>
+            <h1>Estoque Fácil</h1>
+            <p>Sistema de controle de estoque</p>
             <a href="login.html" class="btn-outline btn-header-login">Entrar</a>
         </header>
 
-        <main>
+        <main class="vitrine-main">
 
-            <section class="vitrine-intro">
-                <h2>Produtos em Destaque</h2>
-                <p>Selecione qualquer produto para acessar o sistema e gerenciar o estoque.</p>
-            </section>
-
-            <!-- Mensagem de status ou erro -->
+            <!-- Mensagem de erro ou status quando necessário -->
             <p id="mensagem" class="mensagem" aria-live="polite"></p>
 
-            <!-- Grid dinâmico de produtos -->
-            <section id="grid-produtos" class="grid-produtos" aria-label="Lista de produtos">
-                <p class="vitrine-carregando">Carregando produtos...</p>
+            <!-- Carrossel automático de até 4 produtos aleatórios -->
+            <section class="carrossel-section" aria-label="Carrossel automático de produtos">
+                <div id="carrossel-viewport" class="carrossel-viewport">
+                    <div id="grid-produtos" class="carrossel-trilho">
+                        <p class="vitrine-carregando">Carregando...</p>
+                    </div>
+                </div>
             </section>
 
         </main>

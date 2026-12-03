@@ -8,16 +8,16 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/responsivo.css">
     <link rel="stylesheet" href="css/login.css">
-    <link rel="stylesheet" href="css/vitrine.css">
+    <link rel="stylesheet" href="css/vitrines.css">
     <link rel="stylesheet" href="css/compras.css">
 </head>
 
-<body>
+<body class="compras-page">
 
     <div class="app-container compras-container">
 
-        <header class="vitrine-header">
-            <div>
+        <header class="compras-header">
+            <div class="compras-header-texto">
                 <h1>Estoque Fácil</h1>
                 <p id="boas-vindas-usuario">Loja virtual — escolha seus produtos</p>
             </div>
@@ -77,6 +77,30 @@
                     </div>
                     <div id="lista-minhas-compras" class="lista-minhas-compras">
                         <p class="carrinho-vazio">Carregando histórico...</p>
+                    </div>
+                    <div id="paginacao-historico" class="paginacao-historico oculto">
+                        <span id="contador-historico" class="contador-historico"></span>
+                        <div class="paginacao-botoes">
+                            <button
+                                type="button"
+                                id="btn-pagina-anterior-compras"
+                                class="btn-pagina-icon"
+                                aria-label="5 itens anteriores"
+                                title="5 itens anteriores"
+                            >
+                                &#10094;
+                            </button>
+                            <span id="indicador-pagina-historico" class="indicador-pagina-historico">1 / 1</span>
+                            <button
+                                type="button"
+                                id="btn-proxima-pagina-compras"
+                                class="btn-pagina-icon"
+                                aria-label="Próximos 5 itens"
+                                title="Próximos 5 itens"
+                            >
+                                &#10095;
+                            </button>
+                        </div>
                     </div>
                 </section>
             </section>

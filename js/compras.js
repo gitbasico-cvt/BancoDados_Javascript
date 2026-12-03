@@ -1,7 +1,8 @@
 // js/compras.js
 // Loja virtual com filtro em tempo real (LIKE / ILIKE), ocultação de produtos inativos (status === false),
 // cupom de desconto opcional, forma de pagamento (cartão ou pix com 10% acumulável),
-// carrinho de compras, registro de pedidos na tabela 'vendas', baixa em 'produtos' e histórico do usuário
+// carrinho de compras, registro de pedidos na tabela 'vendas', baixa em 'produtos'
+// e histórico do usuário com paginação de 5 em 5 itens (substituindo por página)
 
 document.addEventListener('DOMContentLoaded', () => {
     const boasVindas = document.getElementById('boas-vindas-usuario');
@@ -14,6 +15,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const gridCompras = document.getElementById('grid-compras');
     const listaMinhasCompras = document.getElementById('lista-minhas-compras');
     const btnAtualizarHistorico = document.getElementById('btn-atualizar-historico');
+    const paginacaoHistorico = document.getElementById('paginacao-historico');
+    const contadorHistorico = document.getElementById('contador-historico');
+    const indicadorPaginaHistorico = document.getElementById('indicador-pagina-historico');
+    const btnPaginaAnteriorCompras = document.getElementById('btn-pagina-anterior-compras');
+    const btnProximaPaginaCompras = document.getElementById('btn-proxima-pagina-compras');
     const itensCarrinhoEl = document.getElementById('itens-carrinho');
 
     // Elementos de cupom de desconto
@@ -43,6 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const IMAGEM_PADRAO = 'https://placehold.co/400x300/e2e8f0/334155?text=Sem+Imagem';
     const DESCONTO_PIX_PERCENTUAL = 10;
+    const ITENS_POR_PAGINA_HISTORICO = 5;
 
     // Cupons válidos para teste e aula (percentual de desconto)
     const CUPONS_VALIDOS = {
@@ -56,6 +63,11 @@ document.addEventListener('DOMContentLoaded', () => {
     let apenasEmEstoque = false;
     let cupomAtivo = null; // { codigo, percentual, descricao } | null
     let finalizandoCompra = false;
+
+    // Estado da paginação do histórico de compras (5 itens por página, substituindo a cada troca)
+    let historicoVendasCompleto = [];
+    let mapaProdutosHistorico = new Map();
+    let paginaAtualHistorico = 1;
 
     // Retorna true para produtos ativos (true ou null/undefined em registros antigos)
     // e false apenas quando status for explicitamente false
@@ -529,12 +541,159 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    async function carregarMinhasCompras() {
+    function criarCardVendaHistorico(venda) {
+        const prodInfo = mapaProdutosHistorico.get(Number(venda.id_produto));
+        const nomeProd = prodInfo?.produto || `Produto #${venda.id_produto}`;
+        const imgSrc = prodInfo?.imagem && String(prodInfo.imagem).trim() !== ''
+            ? prodInfo.imagem.trim()
+            : IMAGEM_PADRAO;
+
+        const qtdComprada = Number(venda.quantidade ?? 0);
+        const valorUnitarioEpoca = Number(prodInfo?.preco ?? 0);
+        const subtotalItem = qtdComprada * valorUnitarioEpoca;
+
+        const cupomRegistrado = venda.cupom ? String(venda.cupom).trim().toUpperCase() : '';
+        const percCupom = cupomRegistrado && CUPONS_VALIDOS[cupomRegistrado]
+            ? CUPONS_VALIDOS[cupomRegistrado].percentual
+            : 0;
+
+        const aposCupom = Math.max(0, subtotalItem * (1 - percCupom / 100));
+
+        const formaPagBruta = String(venda.forma_pagamento || '').trim().toLowerCase();
+        const percPix = formaPagBruta === 'pix' ? DESCONTO_PIX_PERCENTUAL : 0;
+        const valorTotalPago = Math.max(0, aposCupom * (1 - percPix / 100));
+        const dataSomente = formatarSomenteData(venda.created_at);
+
+        const cardVenda = document.createElement('div');
+        cardVenda.className = 'historico-item';
+
+        const img = document.createElement('img');
+        img.className = 'historico-img';
+        img.src = imgSrc;
+        img.alt = nomeProd;
+
+        img.style.width = '44px';
+        img.style.height = '44px';
+        img.style.objectFit = 'cover';
+        img.style.borderRadius = '6px';
+        img.style.transition = 'transform 0.2s ease, box-shadow 0.2s ease';
+        img.style.transformOrigin = 'center center';
+        img.style.cursor = 'zoom-in';
+        img.style.position = 'relative';
+        img.style.zIndex = '1';
+
+        img.addEventListener('mouseenter', () => {
+            img.style.transform = 'scale(2)';
+            img.style.zIndex = '20';
+            img.style.boxShadow = '0 8px 18px rgba(15, 23, 42, 0.28)';
+        });
+
+        img.addEventListener('mouseleave', () => {
+            img.style.transform = 'scale(1)';
+            img.style.zIndex = '1';
+            img.style.boxShadow = 'none';
+        });
+
+        img.addEventListener('error', () => {
+            if (img.src !== IMAGEM_PADRAO) img.src = IMAGEM_PADRAO;
+        });
+
+        const info = document.createElement('div');
+        info.className = 'historico-info';
+        const textoCupom = cupomRegistrado
+            ? `<span><strong>Cupom:</strong> ${cupomRegistrado}</span>`
+            : '';
+        const textoPagamento = `<span><strong>Pagamento:</strong> ${formatarFormaPagamentoLabel(formaPagBruta)}</span>`;
+
+        info.innerHTML = `
+            <strong>${nomeProd}</strong>
+            <div class="historico-detalhes">
+                <span><strong>Qtd:</strong> ${qtdComprada}</span>
+                <span><strong>Data:</strong> ${dataSomente}</span>
+                <span><strong>Unitário:</strong> ${formatarMoeda(valorUnitarioEpoca)}</span>
+                <span><strong>Total pago:</strong> ${formatarMoeda(valorTotalPago)}</span>
+                ${textoPagamento}
+                ${textoCupom}
+            </div>
+        `;
+
+        cardVenda.appendChild(img);
+        cardVenda.appendChild(info);
+        return cardVenda;
+    }
+
+    function atualizarControlesPaginacaoHistorico() {
+        if (!paginacaoHistorico) return;
+
+        const total = historicoVendasCompleto.length;
+        if (total === 0) {
+            paginacaoHistorico.classList.add('oculto');
+            return;
+        }
+
+        const totalPaginas = Math.max(1, Math.ceil(total / ITENS_POR_PAGINA_HISTORICO));
+        if (paginaAtualHistorico > totalPaginas) paginaAtualHistorico = totalPaginas;
+        if (paginaAtualHistorico < 1) paginaAtualHistorico = 1;
+
+        const inicio = (paginaAtualHistorico - 1) * ITENS_POR_PAGINA_HISTORICO;
+        const fim = Math.min(inicio + ITENS_POR_PAGINA_HISTORICO, total);
+
+        paginacaoHistorico.classList.remove('oculto');
+
+        if (contadorHistorico) {
+            contadorHistorico.textContent = `Mostrando ${inicio + 1}–${fim} de ${total} item(ns)`;
+        }
+
+        if (indicadorPaginaHistorico) {
+            indicadorPaginaHistorico.textContent = `${paginaAtualHistorico} / ${totalPaginas}`;
+        }
+
+        if (btnPaginaAnteriorCompras) {
+            btnPaginaAnteriorCompras.disabled = paginaAtualHistorico <= 1;
+        }
+
+        if (btnProximaPaginaCompras) {
+            btnProximaPaginaCompras.disabled = paginaAtualHistorico >= totalPaginas;
+        }
+    }
+
+    function renderizarPaginaHistorico() {
         if (!listaMinhasCompras) return;
+
+        listaMinhasCompras.innerHTML = '';
+
+        if (!historicoVendasCompleto || historicoVendasCompleto.length === 0) {
+            listaMinhasCompras.innerHTML = '<p class="carrinho-vazio">Você ainda não realizou nenhuma compra.</p>';
+            atualizarControlesPaginacaoHistorico();
+            return;
+        }
+
+        const totalPaginas = Math.max(1, Math.ceil(historicoVendasCompleto.length / ITENS_POR_PAGINA_HISTORICO));
+        if (paginaAtualHistorico > totalPaginas) paginaAtualHistorico = totalPaginas;
+        if (paginaAtualHistorico < 1) paginaAtualHistorico = 1;
+
+        const inicio = (paginaAtualHistorico - 1) * ITENS_POR_PAGINA_HISTORICO;
+        const fim = inicio + ITENS_POR_PAGINA_HISTORICO;
+        const itensDaPagina = historicoVendasCompleto.slice(inicio, fim);
+
+        itensDaPagina.forEach((venda) => {
+            listaMinhasCompras.appendChild(criarCardVendaHistorico(venda));
+        });
+
+        atualizarControlesPaginacaoHistorico();
+    }
+
+    async function carregarMinhasCompras(resetarPaginacao = true) {
+        if (!listaMinhasCompras) return;
+
+        if (resetarPaginacao) {
+            paginaAtualHistorico = 1;
+        }
 
         const cliente = obterClienteSupabase();
         if (!cliente) {
             listaMinhasCompras.innerHTML = '<p class="carrinho-vazio">Conexão não inicializada.</p>';
+            atualizarControlesPaginacaoHistorico();
             return;
         }
 
@@ -543,22 +702,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 .from('vendas')
                 .select('id_vendas, created_at, id_produto, quantidade, cupom, forma_pagamento')
                 .eq('id_usuario', Number(usuarioLogado.id))
-                .order('created_at', { ascending: false })
-                .limit(20);
+                .order('created_at', { ascending: false });
 
             if (erroVendas) {
                 console.error('Erro ao carregar histórico de vendas:', erroVendas);
                 listaMinhasCompras.innerHTML = '<p class="carrinho-vazio">Não foi possível carregar o histórico.</p>';
+                historicoVendasCompleto = [];
+                atualizarControlesPaginacaoHistorico();
                 return;
             }
 
-            if (!vendasData || vendasData.length === 0) {
-                listaMinhasCompras.innerHTML = '<p class="carrinho-vazio">Você ainda não realizou nenhuma compra.</p>';
+            historicoVendasCompleto = Array.isArray(vendasData) ? vendasData : [];
+
+            if (historicoVendasCompleto.length === 0) {
+                mapaProdutosHistorico = new Map();
+                renderizarPaginaHistorico();
                 return;
             }
 
-            const idsUnicos = [...new Set(vendasData.map((v) => Number(v.id_produto)).filter(Boolean))];
-            let mapaProdutos = new Map();
+            const idsUnicos = [...new Set(historicoVendasCompleto.map((v) => Number(v.id_produto)).filter(Boolean))];
+            mapaProdutosHistorico = new Map();
 
             if (idsUnicos.length > 0) {
                 const { data: prods } = await cliente
@@ -567,96 +730,36 @@ document.addEventListener('DOMContentLoaded', () => {
                     .in('id_produto', idsUnicos);
 
                 (prods || []).forEach((p) => {
-                    mapaProdutos.set(Number(p.id_produto), p);
+                    mapaProdutosHistorico.set(Number(p.id_produto), p);
                 });
             }
 
-            listaMinhasCompras.innerHTML = '';
-
-            vendasData.forEach((venda) => {
-                const prodInfo = mapaProdutos.get(Number(venda.id_produto));
-                const nomeProd = prodInfo?.produto || `Produto #${venda.id_produto}`;
-                const imgSrc = prodInfo?.imagem && String(prodInfo.imagem).trim() !== ''
-                    ? prodInfo.imagem.trim()
-                    : IMAGEM_PADRAO;
-
-                const qtdComprada = Number(venda.quantidade ?? 0);
-                const valorUnitarioEpoca = Number(prodInfo?.preco ?? 0);
-                const subtotalItem = qtdComprada * valorUnitarioEpoca;
-
-                const cupomRegistrado = venda.cupom ? String(venda.cupom).trim().toUpperCase() : '';
-                const percCupom = cupomRegistrado && CUPONS_VALIDOS[cupomRegistrado]
-                    ? CUPONS_VALIDOS[cupomRegistrado].percentual
-                    : 0;
-
-                const aposCupom = Math.max(0, subtotalItem * (1 - percCupom / 100));
-
-                const formaPagBruta = String(venda.forma_pagamento || '').trim().toLowerCase();
-                const percPix = formaPagBruta === 'pix' ? DESCONTO_PIX_PERCENTUAL : 0;
-                const valorTotalPago = Math.max(0, aposCupom * (1 - percPix / 100));
-                const dataSomente = formatarSomenteData(venda.created_at);
-
-                const cardVenda = document.createElement('div');
-                cardVenda.className = 'historico-item';
-
-                const img = document.createElement('img');
-                img.className = 'historico-img';
-                img.src = imgSrc;
-                img.alt = nomeProd;
-
-                img.style.width = '44px';
-                img.style.height = '44px';
-                img.style.objectFit = 'cover';
-                img.style.borderRadius = '6px';
-                img.style.transition = 'transform 0.2s ease, box-shadow 0.2s ease';
-                img.style.transformOrigin = 'center center';
-                img.style.cursor = 'zoom-in';
-                img.style.position = 'relative';
-                img.style.zIndex = '1';
-
-                img.addEventListener('mouseenter', () => {
-                    img.style.transform = 'scale(2)';
-                    img.style.zIndex = '20';
-                    img.style.boxShadow = '0 8px 18px rgba(15, 23, 42, 0.28)';
-                });
-
-                img.addEventListener('mouseleave', () => {
-                    img.style.transform = 'scale(1)';
-                    img.style.zIndex = '1';
-                    img.style.boxShadow = 'none';
-                });
-
-                img.addEventListener('error', () => {
-                    if (img.src !== IMAGEM_PADRAO) img.src = IMAGEM_PADRAO;
-                });
-
-                const info = document.createElement('div');
-                info.className = 'historico-info';
-                const textoCupom = cupomRegistrado
-                    ? `<span><strong>Cupom:</strong> ${cupomRegistrado}</span>`
-                    : '';
-                const textoPagamento = `<span><strong>Pagamento:</strong> ${formatarFormaPagamentoLabel(formaPagBruta)}</span>`;
-
-                info.innerHTML = `
-                    <strong>${nomeProd}</strong>
-                    <div class="historico-detalhes">
-                        <span><strong>Qtd:</strong> ${qtdComprada}</span>
-                        <span><strong>Data:</strong> ${dataSomente}</span>
-                        <span><strong>Unitário:</strong> ${formatarMoeda(valorUnitarioEpoca)}</span>
-                        <span><strong>Total pago:</strong> ${formatarMoeda(valorTotalPago)}</span>
-                        ${textoPagamento}
-                        ${textoCupom}
-                    </div>
-                `;
-
-                cardVenda.appendChild(img);
-                cardVenda.appendChild(info);
-                listaMinhasCompras.appendChild(cardVenda);
-            });
+            renderizarPaginaHistorico();
         } catch (err) {
             console.error('Erro inesperado ao carregar histórico:', err);
             listaMinhasCompras.innerHTML = '<p class="carrinho-vazio">Erro inesperado ao carregar histórico.</p>';
+            historicoVendasCompleto = [];
+            atualizarControlesPaginacaoHistorico();
         }
+    }
+
+    if (btnPaginaAnteriorCompras) {
+        btnPaginaAnteriorCompras.addEventListener('click', () => {
+            if (paginaAtualHistorico > 1) {
+                paginaAtualHistorico -= 1;
+                renderizarPaginaHistorico();
+            }
+        });
+    }
+
+    if (btnProximaPaginaCompras) {
+        btnProximaPaginaCompras.addEventListener('click', () => {
+            const totalPaginas = Math.ceil(historicoVendasCompleto.length / ITENS_POR_PAGINA_HISTORICO);
+            if (paginaAtualHistorico < totalPaginas) {
+                paginaAtualHistorico += 1;
+                renderizarPaginaHistorico();
+            }
+        });
     }
 
     if (inputPesquisa) {
@@ -693,7 +796,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (btnAtualizarHistorico) {
         btnAtualizarHistorico.addEventListener('click', () => {
-            carregarMinhasCompras();
+            carregarMinhasCompras(true);
         });
     }
 
@@ -796,40 +899,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (erroEstoque) {
                     console.error(`Erro ao atualizar estoque do produto ${item.id_produto}:`, erroEstoque);
                     exibirMensagem(
-                        `Venda registrada, mas houve erro ao atualizar o estoque de "${item.produto}": ${erroEstoque.message}`
+                        `Venda registrada, mas houve erro ao atualizar o estoque de "${item.produto}".`
                     );
-                    await carregarProdutos(inputPesquisa ? inputPesquisa.value : '');
                     return;
                 }
             }
 
             resetarEstadoPosVenda();
+            exibirMensagem('Compra finalizada com sucesso!', '#15803d');
             await carregarProdutos(inputPesquisa ? inputPesquisa.value : '');
-            await carregarMinhasCompras();
-
-            exibirMensagem('Compra finalizada, venda registrada e estoque atualizado com sucesso!', '#15803d');
+            await carregarMinhasCompras(true);
         } catch (err) {
             console.error('Erro inesperado ao finalizar compra:', err);
-            exibirMensagem('Erro ao finalizar: ' + (err?.message || 'erro inesperado'));
+            exibirMensagem('Erro inesperado ao finalizar a compra.');
         } finally {
             finalizandoCompra = false;
             if (btnFinalizar) {
-                btnFinalizar.disabled = carrinho.length === 0;
                 btnFinalizar.textContent = 'Finalizar Compra';
+                btnFinalizar.disabled = carrinho.length === 0;
             }
         }
     }
 
     if (btnFinalizar) {
-        btnFinalizar.addEventListener('click', (event) => {
-            event.preventDefault();
-            executarFinalizacaoCompra();
-        });
-    } else {
-        console.warn('Botão Finalizar não encontrado no DOM.');
+        btnFinalizar.addEventListener('click', executarFinalizacaoCompra);
     }
 
-    carregarProdutos('');
-    carregarMinhasCompras();
     renderizarCarrinho();
+    carregarProdutos('');
+    carregarMinhasCompras(true);
 });

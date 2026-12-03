@@ -1,138 +1,173 @@
 // js/index.js
-// Carrega os produtos da tabela 'produtos' em um grid e redireciona para login.html ao clicar
+// Carrega até 4 produtos ativos aleatoriamente e alterna automaticamente em carrossel
 
-document.addEventListener('DOMContentLoaded', () => {
-    const gridProdutos = document.getElementById('grid-produtos');
-    const mensagem = document.getElementById('mensagem');
+const LIMITE_CARROSSEL = 4;
+const INTERVALO_AUTOMATICO_MS = 3200;
 
-    // Imagem padrão caso o produto não tenha URL/caminho definido ou falhe ao carregar
-    const IMAGEM_PADRAO = 'https://placehold.co/400x300/e2e8f0/334155?text=Sem+Imagem';
+const trilhoProdutos = document.getElementById('grid-produtos');
+const viewportEl = document.getElementById('carrossel-viewport');
+const mensagemEl = document.getElementById('mensagem');
 
-    function exibirMensagem(texto, cor = '#b91c1c') {
-        if (!mensagem) return;
-        mensagem.textContent = texto;
-        mensagem.style.color = cor;
+let produtosCarrossel = [];
+let indiceAtual = 0;
+let timerCarrossel = null;
+
+function definirMensagem(texto, cor = '#b91c1c') {
+    if (!mensagemEl) return;
+    mensagemEl.textContent = texto;
+    mensagemEl.style.color = cor;
+}
+
+function embaralharArray(lista) {
+    const copia = [...lista];
+    for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
     }
+    return copia;
+}
 
-    function formatarPreco(valor) {
-        const numero = Number(valor);
-        if (Number.isNaN(numero)) return 'R$ 0,00';
-        return numero.toLocaleString('pt-BR', {
-            style: 'currency',
-            currency: 'BRL'
-        });
+function formatarPreco(valor) {
+    const numero = Number(valor);
+    if (Number.isNaN(numero)) return '';
+    return numero.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+    });
+}
+
+function pararRotacaoAutomatica() {
+    if (timerCarrossel !== null) {
+        clearInterval(timerCarrossel);
+        timerCarrossel = null;
     }
+}
 
-    function obterClienteSupabase() {
-        if (typeof _supabase !== 'undefined' && _supabase) {
-            return _supabase;
+function iniciarRotacaoAutomatica() {
+    pararRotacaoAutomatica();
+
+    if (produtosCarrossel.length <= 1) return;
+
+    timerCarrossel = setInterval(() => {
+        indiceAtual = (indiceAtual + 1) % produtosCarrossel.length;
+        if (trilhoProdutos) {
+            trilhoProdutos.style.transform = `translateX(-${indiceAtual * 100}%)`;
         }
-        return null;
-    }
+    }, INTERVALO_AUTOMATICO_MS);
+}
 
-    function irParaLoginComProduto(item) {
-        try {
-            localStorage.setItem('produtoSelecionado', JSON.stringify({
-                id_produto: item.id_produto,
-                produto: item.produto,
-                preco: item.preco
-            }));
-        } catch (err) {
-            console.warn('Não foi possível salvar produtoSelecionado no localStorage:', err);
-        }
+function criarPlaceholderSvg() {
+    const box = document.createElement('div');
+    box.className = 'produto-card-sem-imagem';
+    box.innerHTML = `
+        <svg class="produto-svg-placeholder" viewBox="0 0 130 80" role="img" aria-label="Produto">
+            <rect x="28" y="18" width="74" height="50" rx="8" fill="#2563eb" />
+            <path d="M28 34 H102" stroke="#93c5fd" stroke-width="3" />
+            <rect x="58" y="18" width="14" height="16" fill="#1e3a8a" opacity="0.4" />
+        </svg>
+    `;
+    return box;
+}
+
+function criarSlideProduto(produto) {
+    const slide = document.createElement('div');
+    slide.className = 'carrossel-slide';
+
+    const card = document.createElement('article');
+    card.className = 'produto-card';
+
+    card.addEventListener('click', () => {
         window.location.href = 'login.html';
-    }
+    });
 
-    function criarCardProduto(item) {
-        const card = document.createElement('article');
-        card.className = 'card-produto';
-        card.tabIndex = 0;
-        card.setAttribute('role', 'button');
-        card.setAttribute('aria-label', `Ver ${item.produto} e ir para login`);
+    const nomeProduto = produto.produto || produto.nome || 'Produto';
 
+    if (produto.imagem && String(produto.imagem).trim() !== '') {
         const img = document.createElement('img');
-        img.className = 'card-produto-img';
-        img.src = item.imagem && String(item.imagem).trim() !== '' ? item.imagem.trim() : IMAGEM_PADRAO;
-        img.alt = item.produto || 'Produto';
+        img.className = 'produto-card-imagem';
+        img.src = String(produto.imagem).trim();
+        img.alt = nomeProduto;
         img.loading = 'lazy';
         img.addEventListener('error', () => {
-            if (img.src !== IMAGEM_PADRAO) {
-                img.src = IMAGEM_PADRAO;
-            }
+            img.replaceWith(criarPlaceholderSvg());
         });
-
-        const corpo = document.createElement('div');
-        corpo.className = 'card-produto-corpo';
-
-        const titulo = document.createElement('h3');
-        titulo.className = 'card-produto-titulo';
-        titulo.textContent = item.produto || 'Produto sem nome';
-
-        const preco = document.createElement('p');
-        preco.className = 'card-produto-preco';
-        preco.textContent = formatarPreco(item.preco);
-
-        const estoque = document.createElement('span');
-        estoque.className = 'card-produto-estoque';
-        const qtd = Number(item.quantidade ?? 0);
-        estoque.textContent = qtd > 0 ? `Em estoque: ${qtd}` : 'Sem estoque';
-
-        corpo.appendChild(titulo);
-        corpo.appendChild(preco);
-        corpo.appendChild(estoque);
-
         card.appendChild(img);
-        card.appendChild(corpo);
-
-        card.addEventListener('click', () => irParaLoginComProduto(item));
-        card.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                irParaLoginComProduto(item);
-            }
-        });
-
-        return card;
+    } else {
+        card.appendChild(criarPlaceholderSvg());
     }
 
-    async function carregarProdutosVitrine() {
-        if (!gridProdutos) return;
+    const titulo = document.createElement('h2');
+    titulo.className = 'produto-card-titulo';
+    titulo.textContent = nomeProduto;
+    card.appendChild(titulo);
 
-        const cliente = obterClienteSupabase();
-        if (!cliente) {
-            gridProdutos.innerHTML = '<p class="vitrine-vazio">Conexão com o banco não inicializada.</p>';
-            exibirMensagem('Verifique o arquivo js/conectar.js e o SDK do Supabase.');
+    const precoFormatado = formatarPreco(produto.preco);
+    if (precoFormatado) {
+        const preco = document.createElement('div');
+        preco.className = 'produto-card-preco';
+        preco.textContent = precoFormatado;
+        card.appendChild(preco);
+    }
+
+    slide.appendChild(card);
+    return slide;
+}
+
+function renderizarCarrossel(produtos) {
+    pararRotacaoAutomatica();
+
+    if (!trilhoProdutos) return;
+
+    produtosCarrossel = embaralharArray(produtos).slice(0, LIMITE_CARROSSEL);
+    indiceAtual = 0;
+    trilhoProdutos.style.transform = 'translateX(0%)';
+    trilhoProdutos.innerHTML = '';
+
+    if (produtosCarrossel.length === 0) {
+        trilhoProdutos.innerHTML = '<p class="vitrine-carregando">Nenhum produto disponível.</p>';
+        return;
+    }
+
+    produtosCarrossel.forEach((produto) => {
+        trilhoProdutos.appendChild(criarSlideProduto(produto));
+    });
+
+    iniciarRotacaoAutomatica();
+}
+
+async function carregarProdutosAleatorios() {
+    if (typeof _supabase === 'undefined' || !_supabase) {
+        definirMensagem('Conexão com o banco não inicializada.');
+        renderizarCarrossel([]);
+        return;
+    }
+
+    definirMensagem('');
+
+    try {
+        const { data, error } = await _supabase
+            .from('produtos')
+            .select('*')
+            .eq('status', true);
+
+        if (error) {
+            console.error('Erro ao buscar produtos:', error.message);
+            definirMensagem('Erro ao carregar os produtos.');
+            renderizarCarrossel([]);
             return;
         }
 
-        try {
-            const { data, error } = await cliente
-                .from('produtos')
-                .select('id_produto, produto, quantidade, preco, imagem')
-                .order('id_produto', { ascending: false });
-
-            if (error) {
-                console.error('Erro ao carregar produtos na vitrine:', error);
-                gridProdutos.innerHTML = '<p class="vitrine-vazio">Não foi possível carregar os produtos.</p>';
-                exibirMensagem('Erro ao buscar produtos: ' + error.message);
-                return;
-            }
-
-            gridProdutos.innerHTML = '';
-
-            if (!data || data.length === 0) {
-                gridProdutos.innerHTML = '<p class="vitrine-vazio">Nenhum produto cadastrado no momento.</p>';
-                return;
-            }
-
-            data.forEach((item) => {
-                gridProdutos.appendChild(criarCardProduto(item));
-            });
-        } catch (err) {
-            console.error('Erro inesperado ao carregar vitrine:', err);
-            gridProdutos.innerHTML = '<p class="vitrine-vazio">Erro inesperado ao carregar produtos.</p>';
-        }
+        renderizarCarrossel(data || []);
+    } catch (err) {
+        console.error('Erro inesperado ao carregar produtos:', err);
+        definirMensagem('Erro de rede ao consultar os produtos.');
+        renderizarCarrossel([]);
     }
+}
 
-    carregarProdutosVitrine();
-});
+if (viewportEl) {
+    viewportEl.addEventListener('mouseenter', pararRotacaoAutomatica);
+    viewportEl.addEventListener('mouseleave', iniciarRotacaoAutomatica);
+}
+
+carregarProdutosAleatorios();
